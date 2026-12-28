@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بحث حي — مكتبة الزجاج</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  .searchWrap{position:relative;width:100%;max-width:420px}
+  .matches{
+    position:absolute;top:-46px;inset-inline-start:0;padding:7px 13px;border-radius:999px;font-size:12px;
+    background:rgba(110,255,200,.12);border:1px solid rgba(110,255,200,.35);color:#8dffcd;
+    display:inline-flex;align-items:center;gap:7px;opacity:0;transform:translateY(6px);
+    transition:.35s var(--spring);
+  }
+  .matches.on{opacity:1;transform:none}
+  .field{
+    display:flex;align-items:center;gap:12px;height:64px;padding:0 20px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
+    border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .field:focus-within{border-color:rgba(140,200,255,.55);box-shadow:0 16px 40px rgba(40,120,255,.25), inset 0 1px 0 rgba(255,255,255,.18)}
+  .field svg{width:20px;height:20px;stroke:#9fb2c8;fill:none;stroke-width:2;stroke-linecap:round;flex:0 0 auto}
+  .field input{
+    flex:1;background:none;border:0;outline:none;color:var(--ink);font:inherit;font-size:15.5px;
+  }
+  .field input::placeholder{color:#7d848f}
+  .clear{
+    width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);
+    color:var(--dim);cursor:pointer;font-size:14px;line-height:1;display:none;flex:0 0 auto
+  }
+  .clear.on{display:block}
+  .results{margin-top:14px;display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px}
+  .row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 18px;border-radius:16px;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:14px;
+    opacity:0;transform:translateY(6px);animation:in .35s var(--spring) forwards;
+  }
+  .row b{font-weight:600}
+  .row span{font-size:11.5px;color:var(--dim)}
+  @keyframes in{to{opacity:1;transform:none}}
+  .empty{padding:16px;text-align:center;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<a class="back" href="./index.html">رجوع للكل</a>
+<div class="stage">
+  <div class="title"><b>بحث حي</b>Live Search</div>
+  <div class="searchWrap">
+    <div class="matches" id="matches"><span class="dot" style="background:#8dffcd;box-shadow:0 0 10px #8dffcd"></span><span id="matchText"></span></div>
+    <div class="field">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      <input id="q" type="search" placeholder="دوّر في مكتبة الزجاج…" autocomplete="off" aria-label="بحث">
+      <button class="clear" id="clear" aria-label="مسح">✕</button>
+    </div>
+  </div>
+  <div class="results" id="results"></div>
+  <p class="hint">النتائج بتتفلتر وأنت بتكتب، من بيانات محلية جوه الصفحة (مفيش أي API خارجي).</p>
+</div>
+<script>
+(function(){
+  var DATA=[
+    {n:'نسخ سائل',k:'liquid copy نسخ رابط حافظة',f:'liquid-copy.html'},
+    {n:'اضغط مطوّل للحذف',k:'hold delete حذف ضغط',f:'hold-delete.html'},
+    {n:'اسحب للدفع',k:'slide pay دفع سحب',f:'slide-pay.html'},
+    {n:'رسالة صوتية',k:'voice note صوت تسجيل موجة',f:'voice-note.html'},
+    {n:'صوت مطاطي',k:'elastic volume صوت سلايدر',f:'elastic-volume.html'},
+    {n:'مشاركة متفتحة',k:'share bloom مشاركة',f:'share-bloom.html'},
+    {n:'بحث حي',k:'live search بحث فلترة',f:'live-search.html'},
+    {n:'عدّاد السلة',k:'cart stepper سلة كمية سعر',f:'cart-stepper.html'},
+    {n:'مفتاح الثيم',k:'theme switch ثيم فاتح غامق',f:'theme-switch.html'}
+  ];
+  var q=document.getElementById('q'), res=document.getElementById('results'),
+      matches=document.getElementById('matches'), mt=document.getElementById('matchText'),
+      clear=document.getElementById('clear');
+  function ar(s){ return String(s).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]}); }
+  function render(){
+    var term=q.value.trim();
+    clear.classList.toggle('on', term.length>0);
+    var list = term ? DATA.filter(function(d){ return (d.n+' '+d.k).indexOf(term)>-1; }) : DATA;
+    res.innerHTML='';
+    if(!list.length){
+      res.innerHTML='<div class="empty">مفيش نتائج لـ «'+term+'»</div>';
+      matches.classList.remove('on');
+      return;
+    }
+    list.slice(0,5).forEach(function(d,i){
+      var a=document.createElement('a');
+      a.href='./'+d.f;
+      a.style.textDecoration='none';a.style.color='inherit';
+      a.innerHTML='<div class="row" style="animation-delay:'+(i*0.04)+'s"><b>'+d.n+'</b><span>'+d.k+'</span></div>';
+      res.appendChild(a);
+    });
+    if(term){ mt.textContent=ar(list.length)+' نتائج'; matches.classList.add('on'); }
+    else matches.classList.remove('on');
+  }
+  q.addEventListener('input', render);
+  clear.addEventListener('click', function(){ q.value=''; q.focus(); render(); });
+  render();
+})();
+</script>
+</body>
+</html>

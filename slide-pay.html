@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اسحب للدفع — مكتبة الزجاج</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  .track{
+    position:relative;width:300px;height:64px;border-radius:999px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+    touch-action:none;
+  }
+  .fill{position:absolute;inset:0;width:0;background:linear-gradient(180deg,#12c27a,#0a9a5e);transition:width .15s linear}
+  .thumb{
+    position:absolute;top:6px;inset-inline-start:6px;width:52px;height:52px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:#0b2a1d;
+    background:linear-gradient(180deg,#b8ffdf,#59e6a8);
+    box-shadow:0 8px 20px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.6);
+    cursor:grab;transition:transform .45s var(--spring);z-index:3;
+  }
+  .thumb:active{cursor:grabbing}
+  .thumb svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .track .hintText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:rgba(255,255,255,.55);z-index:2;pointer-events:none;transition:opacity .3s}
+  .track.is-paid .hintText{opacity:0}
+  .paid{font-size:15px;color:#7df0bd;display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(6px);
+    transition:.4s var(--spring)}
+  .paid.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<a class="back" href="./index.html">رجوع للكل</a>
+<div class="stage">
+  <div class="title"><b>اسحب للدفع</b>Slide to Pay</div>
+  <div class="track" id="track">
+    <div class="fill" id="fill"></div>
+    <div class="hintText">اسحب للآخر عشان تدفع</div>
+    <div class="thumb" id="thumb" role="slider" aria-label="اسحب للدفع" tabindex="0">
+      <svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </div>
+  </div>
+  <div class="paid" id="paid"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> اتدفع · ٤٨ ج.م</div>
+  <p class="hint">اسحب الدايرة بالإيد أو بالكيبورد (سهم يمين). لو سبتها في النص، بترجع مكانها.</p>
+</div>
+<script>
+(function(){
+  var track=document.getElementById('track'), thumb=document.getElementById('thumb'),
+      fill=document.getElementById('fill'), paid=document.getElementById('paid');
+  var max=0, dragging=false, startX=0, startLeft=6, paidState=false;
+  function bounds(){ max = track.clientWidth - thumb.offsetWidth - 12; }
+  function setPos(x){ thumb.style.insetInlineStart = x+'px'; fill.style.width = (x+thumb.offsetWidth+6)+'px'; }
+  function reset(){ setPos(6); }
+  function complete(){
+    paidState=true; setPos(max); track.classList.add('is-paid'); paid.classList.add('on');
+    thumb.style.transform='scale(.92)';
+    setTimeout(function(){ thumb.style.transform=''; },260);
+  }
+  function down(e){
+    if(paidState) return; bounds(); dragging=true;
+    startX = e.clientX; startLeft = parseInt(getComputedStyle(thumb).insetInlineStart)||6;
+    thumb.setPointerCapture(e.pointerId);
+  }
+  function move(e){
+    if(!dragging||paidState) return;
+    var dx = startX - e.clientX; // RTL: السحب لليسار بيزوّد
+    var x = Math.max(6, Math.min(max, startLeft + dx));
+    setPos(x);
+  }
+  function up(){
+    if(!dragging||paidState) return; dragging=false;
+    var x = parseInt(getComputedStyle(thumb).insetInlineStart)||6;
+    if(x > max*0.78) complete(); else reset();
+  }
+  thumb.addEventListener('pointerdown', down);
+  thumb.addEventListener('pointermove', move);
+  thumb.addEventListener('pointerup', up);
+  thumb.addEventListener('pointercancel', up);
+  thumb.addEventListener('keydown', function(e){
+    if(paidState) return; bounds();
+    var x = parseInt(getComputedStyle(thumb).insetInlineStart)||6;
+    if(e.key==='ArrowLeft'){ setPos(Math.min(max,x+24)); e.preventDefault(); }
+    if(e.key==='ArrowRight'){ setPos(Math.max(6,x-24)); e.preventDefault(); }
+    if(e.key==='Enter'){ complete(); }
+  });
+  addEventListener('resize', function(){ if(!paidState) reset(); });
+  bounds(); reset();
+})();
+</script>
+</body>
+</html>

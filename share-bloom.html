@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مشاركة متفتحة — مكتبة الزجاج</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  .shareWrap{position:relative;display:flex;align-items:center;justify-content:center;height:160px;width:100%}
+  .shareBtn{
+    min-width:190px;background:linear-gradient(180deg,#3ea8ff,#1f6fe0);border-color:rgba(150,210,255,.5);
+    color:#fff;font-weight:600;box-shadow:0 18px 36px rgba(30,110,220,.4), inset 0 1px 0 rgba(255,255,255,.4);
+    z-index:2;
+  }
+  .shareBtn.is-sent{background:linear-gradient(180deg,#25c98a,#12a06a);box-shadow:0 18px 36px rgba(20,170,120,.4), inset 0 1px 0 rgba(255,255,255,.4)}
+  .bloom{position:absolute;inset:0;pointer-events:none}
+  .bloom i{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#bff0ff,#3ea8ff);opacity:0;box-shadow:0 0 12px rgba(80,180,255,.8)}
+  .bloom.go i{animation:bloom .8s var(--ease) forwards}
+  @keyframes bloom{
+    0%{opacity:.9;transform:translate(-50%,-50%) scale(.4)}
+    100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.15)}
+  }
+</style>
+</head>
+<body>
+<a class="back" href="./index.html">رجوع للكل</a>
+<div class="stage">
+  <div class="title"><b>مشاركة متفتحة</b>Share Bloom</div>
+  <div class="shareWrap">
+    <div class="bloom" id="bloom"></div>
+    <button class="pill shareBtn" id="btn">
+      <span id="label"><svg viewBox="0 0 24 24"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> شارك</span>
+    </button>
+  </div>
+  <p class="hint">دوس: حوالين الزر بتطلع نقطة ضوء وتنتشر، والزر بيقلب أخضر ويقول «اتبعت».</p>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('btn'), label=document.getElementById('label'), bloom=document.getElementById('bloom');
+  for(var i=0;i<14;i++){
+    var s=document.createElement('i');
+    var a = (i/14)*Math.PI*2;
+    var r = 70 + Math.random()*50;
+    s.style.setProperty('--dx', Math.cos(a)*r+'px');
+    s.style.setProperty('--dy', Math.sin(a)*r+'px');
+    s.style.animationDelay=(Math.random()*0.08)+'s';
+    bloom.appendChild(s);
+  }
+  var busy=false;
+  btn.addEventListener('click', function(){
+    if(busy) return; busy=true;
+    bloom.classList.remove('go'); void bloom.offsetWidth; bloom.classList.add('go');
+    btn.classList.add('is-sent');
+    label.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg> اتبعت';
+    setTimeout(function(){
+      btn.classList.remove('is-sent');
+      label.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 16V4M8 8l4-4 4 4"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> شارك';
+      busy=false;
+    },2000);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عدّاد السلة — مكتبة الزجاج</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  .cart{
+    display:inline-flex;align-items:center;gap:6px;padding:7px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .step{
+    width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.05);color:var(--ink);font-size:20px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .45s var(--spring), background .25s, color .25s;
+  }
+  .step:active{transform:scale(.86)}
+  .step:hover{background:rgba(255,255,255,.1)}
+  .step[disabled]{opacity:.35;cursor:not-allowed}
+  .mid{
+    min-width:132px;text-align:center;display:flex;flex-direction:column;gap:2px;padding:0 10px;
+    font-variant-numeric:tabular-nums;
+  }
+  .qty{font-size:14px;color:#dfe6f0}
+  .price{font-size:16px;font-weight:600;color:#fff;transition:transform .4s var(--spring), color .3s}
+  .price.bump{transform:scale(1.16);color:#9fe7ff}
+  .plus{background:linear-gradient(180deg,#3f8bff,#2259d8);border-color:rgba(150,200,255,.5);color:#fff;
+    box-shadow:0 8px 18px rgba(40,110,220,.4)}
+</style>
+</head>
+<body>
+<a class="back" href="./index.html">رجوع للكل</a>
+<div class="stage">
+  <div class="title"><b>عدّاد السلة</b>Cart Stepper</div>
+  <div class="cart">
+    <button class="step" id="minus" aria-label="أنقص">−</button>
+    <div class="mid"><span class="qty" id="qty">١ · القطعة</span><span class="price" id="price">٢٤ ج.م</span></div>
+    <button class="step plus" id="plus" aria-label="زوّد">+</button>
+  </div>
+  <p class="hint">الزراير بتتمطغ لما تدوس، والسعر بيتنطّن مع كل تغيير. أقل حاجة ١، وأقصى حاجة ٩.</p>
+</div>
+<script>
+(function(){
+  var qty=document.getElementById('qty'), price=document.getElementById('price'),
+      plus=document.getElementById('plus'), minus=document.getElementById('minus');
+  var n=1, UNIT=24;
+  function ar(s){ return String(s).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]}); }
+  function render(bump){
+    qty.textContent=ar(n)+' · '+(n===1?'القطعة':(n===2?'قطعتين':(n<=10?'قطع':'قطعة')));
+    price.textContent=ar(n*UNIT)+' ج.م';
+    minus.disabled = n<=1; plus.disabled = n>=9;
+    if(bump){ price.classList.remove('bump'); void price.offsetWidth; price.classList.add('bump');
+      setTimeout(function(){ price.classList.remove('bump'); },260); }
+  }
+  plus.addEventListener('click', function(){ if(n<9){ n++; render(true); } });
+  minus.addEventListener('click', function(){ if(n>1){ n--; render(true); } });
+  render(false);
+})();
+</script>
+</body>
+</html>

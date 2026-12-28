@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صوت مطاطي — مكتبة الزجاج</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  .vol{
+    position:relative;width:320px;height:62px;border-radius:999px;display:flex;align-items:center;gap:14px;padding:0 20px;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.1);box-shadow:0 16px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .vol svg{width:20px;height:20px;stroke:#8fb4ff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .rail{position:relative;flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.1);touch-action:none}
+  .railFill{position:absolute;inset-block:0;inset-inline-start:0;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,#3f7bff,#67d0ff);box-shadow:0 0 18px rgba(90,140,255,.55)}
+  .knob{
+    position:absolute;top:50%;inset-inline-start:100%;width:26px;height:26px;border-radius:50%;
+    transform:translate(50%,-50%) scale(1,1);background:linear-gradient(180deg,#ffffff,#c9d8ff);
+    box-shadow:0 6px 16px rgba(0,0,0,.5), inset 0 1px 0 #fff;cursor:grab;
+    transition:transform .4s var(--spring), border-radius .4s var(--spring);
+  }
+  .knob:active{cursor:grabbing;transform:translate(50%,-50%) scale(1.25,.82);border-radius:40%}
+  .val{font-variant-numeric:tabular-nums;font-size:14px;color:#cfe0ff;min-width:52px;text-align:center}
+</style>
+</head>
+<body>
+<a class="back" href="./index.html">رجوع للكل</a>
+<div class="stage">
+  <div class="title"><b>صوت مطاطي</b>Elastic Volume</div>
+  <div class="vol">
+    <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5a4 4 0 0 1 0 5"/></svg>
+    <div class="rail" id="rail">
+      <div class="railFill" id="railFill"></div>
+      <div class="knob" id="knob" role="slider" tabindex="0" aria-label="مستوى الصوت" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+    </div>
+    <div class="val" id="val">١٠٠٪</div>
+  </div>
+  <p class="hint">اسحب المقبض: بيتمطغ ويرجع لشكله. من ٠ لـ ١٠٠ بالماوس أو بالكيبورد.</p>
+</div>
+<script>
+(function(){
+  var rail=document.getElementById('rail'), fill=document.getElementById('railFill'),
+      knob=document.getElementById('knob'), val=document.getElementById('val');
+  var v=100, dragging=false;
+  function ar(s){ return String(s).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]}); }
+  function render(){
+    fill.style.width=v+'%'; knob.style.insetInlineStart=v+'%';
+    val.textContent=ar(v)+'٪'; knob.setAttribute('aria-valuenow',v);
+    knob.style.transform='translate(50%,-50%) scale('+(1+ (v%10===0?0:.06))+',1)';
+  }
+  function fromEvent(e){
+    var r=rail.getBoundingClientRect();
+    var pct = (r.right - e.clientX) / r.width * 100; // RTL
+    v=Math.max(0,Math.min(100,Math.round(pct)));
+    render();
+  }
+  rail.addEventListener('pointerdown', function(e){ dragging=true; rail.setPointerCapture(e.pointerId); fromEvent(e); });
+  rail.addEventListener('pointermove', function(e){ if(dragging) fromEvent(e); });
+  rail.addEventListener('pointerup', function(){ dragging=false; render(); });
+  knob.addEventListener('keydown', function(e){
+    if(e.key==='ArrowLeft'){ v=Math.min(100,v+5); e.preventDefault(); }
+    if(e.key==='ArrowRight'){ v=Math.max(0,v-5); e.preventDefault(); }
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

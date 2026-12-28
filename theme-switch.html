@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مفتاح الثيم — مكتبة الزجاج</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  body{transition:background .5s ease,color .5s ease}
+  body.light{
+    --ink:#151a22; --dim:#5b6472; --line:rgba(20,25,40,.12);
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(255,214,140,.55), transparent 62%),
+      radial-gradient(700px 400px at 100% 110%, rgba(120,180,255,.35), transparent 60%),
+      #eef1f6;
+  }
+  .switch{
+    position:relative;width:230px;height:74px;border-radius:999px;cursor:pointer;border:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+    box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+    transition:background .5s ease, box-shadow .5s ease;
+    display:flex;align-items:center;justify-content:space-between;padding:0 22px;
+  }
+  body.light .switch{background:linear-gradient(180deg,#fff,#e6ebf3);box-shadow:0 18px 40px rgba(40,60,100,.18), inset 0 1px 0 #fff}
+  .switch .word{font-size:15px;font-weight:600;color:var(--ink);transition:color .4s}
+  .knob{
+    position:absolute;top:7px;inset-inline-start:7px;width:60px;height:60px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg,#ffe9a8,#f5b93a);color:#5a3d00;
+    box-shadow:0 10px 24px rgba(245,185,58,.45), inset 0 1px 0 #fff8dc;
+    transition:inset-inline-start .6s var(--spring), background .5s ease, transform .4s var(--spring);
+  }
+  body.light .knob{inset-inline-start:calc(100% - 67px);background:linear-gradient(180deg,#dfe6ff,#8fa6e8);color:#12224a;
+    box-shadow:0 10px 24px rgba(120,150,240,.45), inset 0 1px 0 #f4f7ff}
+  .knob svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .knob:active{transform:scale(.94)}
+  .stars{position:absolute;inset:0;border-radius:999px;overflow:hidden;pointer-events:none;opacity:1;transition:opacity .5s}
+  body.light .stars{opacity:0}
+  .stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7}
+</style>
+</head>
+<body>
+<a class="back" href="./index.html">رجوع للكل</a>
+<div class="stage">
+  <div class="title"><b>مفتاح الثيم</b>Theme Switch</div>
+  <div class="switch" id="sw" role="switch" aria-checked="false" tabindex="0" aria-label="تبديل الثيم">
+    <div class="stars" id="stars"></div>
+    <span class="word" id="word">ليلي</span>
+    <div class="knob" id="knob"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></div>
+  </div>
+  <p class="hint">دوس على المفتاح: المقبض بيتزحلق مطاطي، والثيم بيقلب من ليلي لنهاري (والعكس).</p>
+</div>
+<script>
+(function(){
+  var sw=document.getElementById('sw'), word=document.getElementById('word'),
+      knob=document.getElementById('knob'), stars=document.getElementById('stars');
+  for(var i=0;i<26;i++){
+    var s=document.createElement('i');
+    s.style.left=(Math.random()*100)+'%'; s.style.top=(Math.random()*100)+'%';
+    s.style.opacity=(0.25+Math.random()*0.6).toFixed(2);
+    stars.appendChild(s);
+  }
+  var light=false;
+  var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>';
+  var MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
+  function toggle(){
+    light=!light;
+    document.body.classList.toggle('light', light);
+    sw.setAttribute('aria-checked', light?'true':'false');
+    word.textContent = light ? 'نهاري' : 'ليلي';
+    knob.innerHTML = light ? SUN : MOON;
+    knob.style.transform='scale(1.08)';
+    setTimeout(function(){ knob.style.transform=''; },220);
+  }
+  sw.addEventListener('click', toggle);
+  sw.addEventListener('keydown', function(e){ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(); } });
+})();
+</script>
+</body>
+</html>

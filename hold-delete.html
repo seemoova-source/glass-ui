@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اضغط مطوّل للحذف — مكتبة الزجاج</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  .hold{
+    --fill:0%;
+    position:relative;min-width:250px;min-height:62px;border-radius:999px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));
+    border:1px solid rgba(255,255,255,.1);color:#eae7e4;font:inherit;font-size:15px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    box-shadow:0 16px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.12);
+    transition:transform .4s var(--spring), background .3s var(--ease), border-color .3s var(--ease);
+    user-select:none;
+  }
+  .hold::before{
+    content:"";position:absolute;inset:0;width:var(--fill);
+    background:linear-gradient(180deg,#ff5f6d,#c9184a);
+    transition:width .08s linear;
+  }
+  .hold span{position:relative;z-index:2;display:inline-flex;align-items:center;gap:9px}
+  .hold.is-done{border-radius:24px;border-color:rgba(255,120,140,.45);transform:scale(1.02)}
+  .hold.is-done::before{width:100%;background:linear-gradient(180deg,#ff5f6d,#b3123f)}
+  .hold .pct{position:absolute;inset-inline-end:16px;font-size:12px;opacity:.85;z-index:2}
+  .row{display:flex;gap:10px;align-items:center;justify-content:center}
+  .mini{padding:9px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+    color:var(--dim);font:inherit;font-size:12.5px;cursor:pointer}
+  .mini:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<a class="back" href="./index.html">رجوع للكل</a>
+<div class="stage">
+  <div class="title"><b>اضغط مطوّل للحذف</b>Hold to Delete</div>
+  <div class="row">
+    <button class="hold" id="hold">
+      <span id="holdLabel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg> اضغط مطوّل عشان تحذف</span>
+      <b class="pct" id="pct"></b>
+    </button>
+    <button class="mini" id="reset" hidden>رجّع</button>
+  </div>
+  <p class="hint">الضغط المستمر بيملأ الزر بالأحمر. لو رفعت إيدك قبل ما يكمل، بيرجع مكانه. لو كمّل، بيتحذف فعلًا.</p>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('hold'), label=document.getElementById('holdLabel'),
+      pct=document.getElementById('pct'), reset=document.getElementById('reset');
+  var HOLD=900, t0=0, raf=0, done=false;
+  function setFill(p){ btn.style.setProperty('--fill', p+'%'); pct.textContent = p>2 ? Math.round(p)+'%' : ''; }
+  function tick(now){
+    var p=Math.min(100, ((now-t0)/HOLD)*100);
+    setFill(p);
+    if(p>=100){ finish(); return; }
+    raf=requestAnimationFrame(tick);
+  }
+  function start(e){
+    if(done) return;
+    e.preventDefault();
+    t0=performance.now(); raf=requestAnimationFrame(tick);
+  }
+  function cancel(){
+    if(done) return;
+    cancelAnimationFrame(raf); setFill(0);
+  }
+  function finish(){
+    done=true; cancelAnimationFrame(raf); setFill(100);
+    btn.classList.add('is-done');
+    label.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12.5l5 5L20 6.5"/></svg> اتحذف';
+    reset.hidden=false;
+  }
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('pointerup', cancel);
+  btn.addEventListener('pointerleave', cancel);
+  btn.addEventListener('pointercancel', cancel);
+  reset.addEventListener('click', function(){
+    done=false; setFill(0); btn.classList.remove('is-done'); reset.hidden=true;
+    label.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg> اضغط مطوّل عشان تحذف';
+  });
+})();
+</script>
+</body>
+</html>

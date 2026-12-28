@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة الزجاج — ٩ تفاعلات دقيقة</title>
+<meta name="description" content="تسعة كومبوننتس تفاعل دقيقة بالعربي: نسخ سائل، اضغط مطوّل للحذف، اسحب للدفع، رسالة صوتية، صوت مطاطي، مشاركة متفتحة، بحث حي، عدّاد السلة، مفتاح الثيم. HTML/CSS/JS خام، من غير فريمووركس.">
+<style>
+:root{
+  --bg:#06070a;--ink:#f2f0ec;--dim:#8b8f98;--line:rgba(255,255,255,.08);
+  --gold:#d8b25c;--gold-l:#f5e3b4;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:
+    radial-gradient(1100px 500px at 50% -12%, rgba(120,110,255,.12), transparent 62%),
+    radial-gradient(700px 400px at 100% 110%, rgba(0,200,255,.06), transparent 60%),
+    var(--bg);
+  color:var(--ink);font-family:"Segoe UI","Noto Naskh Arabic",Tahoma,system-ui,sans-serif;
+  padding:clamp(16px,3vw,44px);min-height:100vh;
+}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap}
+h1{
+  margin:0;font-size:clamp(24px,3.4vw,36px);font-family:"Amiri","Noto Naskh Arabic",serif;
+  background:linear-gradient(180deg,#fbf0cf,#c99b3f);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sub{margin:6px 0 0;font-size:13px;color:var(--dim)}
+.count{font-size:12px;color:#8d8577;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.orn{display:flex;align-items:center;gap:10px;margin:18px 0 26px}
+.orn span{height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(216,178,92,.5),transparent)}
+.orn i{color:var(--gold);font-style:normal;font-size:9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.card{
+  border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  box-shadow:0 20px 40px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;
+}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 10px}
+.card-top h2{margin:0;font-size:15.5px;font-weight:600}
+.card-top small{display:block;font-size:11px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.card iframe{width:100%;height:290px;border:0;background:#06070a;display:block}
+.card-foot{display:flex;gap:8px;padding:10px 16px 14px}
+.card-foot a{
+  text-decoration:none;font-size:12px;color:#d9cdb0;border:1px solid var(--line);border-radius:999px;
+  padding:7px 13px;background:rgba(255,255,255,.03)
+}
+.card-foot a:hover{color:var(--gold-l);border-color:rgba(216,178,92,.5)}
+footer{margin:34px 0 6px;text-align:center;font-size:12px;color:#8d8577;line-height:2}
+footer a{color:#cbbf9f}
+@media(max-width:640px){.card iframe{height:240px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>مكتبة الزجاج</h1>
+      <p class="sub">تسعة تفاعلات دقيقة، كل واحد في ملف لوحده — HTML و CSS و JS خام، من غير أي فريمووركس</p>
+    </div>
+    <span class="count">٩ كومبوننتس · RTL</span>
+  </header>
+
+  <div class="orn"><span></span><i>◆</i><span></span></div>
+
+  <div class="grid">
+
+    <div class="card">
+      <div class="card-top"><div><h2>نسخ سائل</h2><small>Liquid Copy</small></div></div>
+      <iframe src="./liquid-copy.html" loading="lazy" title="نسخ سائل"></iframe>
+      <div class="card-foot"><a href="./liquid-copy.html">افتح لوحده</a></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><div><h2>اضغط مطوّل للحذف</h2><small>Hold to Delete</small></div></div>
+      <iframe src="./hold-delete.html" loading="lazy" title="اضغط مطوّل للحذف"></iframe>
+      <div class="card-foot"><a href="./hold-delete.html">افتح لوحده</a></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><div><h2>اسحب للدفع</h2><small>Slide to Pay</small></div></div>
+      <iframe src="./slide-pay.html" loading="lazy" title="اسحب للدفع"></iframe>
+      <div class="card-foot"><a href="./slide-pay.html">افتح لوحده</a></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><div><h2>رسالة صوتية</h2><small>Voice Note</small></div></div>
+      <iframe src="./voice-note.html" loading="lazy" title="رسالة صوتية"></iframe>
+      <div class="card-foot"><a href="./voice-note.html">افتح لوحده</a></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><div><h2>صوت مطاطي</h2><small>Elastic Volume</small></div></div>
+      <iframe src="./elastic-volume.html" loading="lazy" title="صوت مطاطي"></iframe>
+      <div class="card-foot"><a href="./elastic-volume.html">افتح لوحده</a></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><div><h2>مشاركة متفتحة</h2><small>Share Bloom</small></div></div>
+      <iframe src="./share-bloom.html" loading="lazy" title="مشاركة متفتحة"></iframe>
+      <div class="card-foot"><a href="./share-bloom.html">افتح لوحده</a></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><div><h2>بحث حي</h2><small>Live Search</small></div></div>
+      <iframe src="./live-search.html" loading="lazy" title="بحث حي"></iframe>
+      <div class="card-foot"><a href="./live-search.html">افتح لوحده</a></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><div><h2>عدّاد السلة</h2><small>Cart Stepper</small></div></div>
+      <iframe src="./cart-stepper.html" loading="lazy" title="عدّاد السلة"></iframe>
+      <div class="card-foot"><a href="./cart-stepper.html">افتح لوحده</a></div>
+    </div>
+
+    <div class="card">
+      <div class="card-top"><div><h2>مفتاح الثيم</h2><small>Theme Switch</small></div></div>
+      <iframe src="./theme-switch.html" loading="lazy" title="مفتاح الثيم"></iframe>
+      <div class="card-foot"><a href="./theme-switch.html">افتح لوحده</a></div>
+    </div>
+
+  </div>
+
+  <footer>
+    مكتبة الزجاج — حمدي خالد · كل الملفات مفتوحة، انسخ منها اللي تحبه<br>
+    <a href="https://seemoova-source.github.io/hamdy-prompt-library/video.html">نظام إنتاج الفيديو (٧ خطوات)</a>
+  </footer>
+</div>
+</body>
+</html>
