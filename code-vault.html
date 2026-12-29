@@ -215,7 +215,11 @@
     var t = ((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,n);
     if (t){ value = t; render(); if (t.length===n) setTimeout(check,320); }
   });
-  input.addEventListener('input', function(){ input.value=''; });
+  input.addEventListener('input', function(){
+    var v = input.value.replace(/\D/g, '');
+    if (v) push(v.slice(-1));
+    input.value = '';
+  });
   card.addEventListener('click', function(){ if (!locked) input.focus(); });
 
   chips.addEventListener('click', function(e){

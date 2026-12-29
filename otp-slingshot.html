@@ -223,7 +223,11 @@
     t = t.replace(/\D/g, '').slice(0, 6);
     if (t){ value = t; render(); if (t.length === 6){ clearTimeout(checkTimer); checkTimer = setTimeout(check, 260); } }
   });
-  input.addEventListener('input', function(){ input.value = ''; });
+  input.addEventListener('input', function(){
+    var v = input.value.replace(/\D/g, '');
+    if (v) push(v.slice(-1));
+    input.value = '';
+  });
   card.addEventListener('click', function(){ if (!locked) input.focus(); });
 
   function tickTimer(){
