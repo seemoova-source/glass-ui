@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>خزنة الكود — ٤ / ٦ / ٨ أرقام</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./codes.css">
+<style>
+  .dial-wrap{position:relative; width:100%}
+  .chips{margin-top:16px}
+</style>
+</head>
+<body>
+<a class="back" href="./index.html">رجوع للكل</a>
+
+<div class="wrap" id="wrap">
+  <div class="card" id="card">
+
+    <h1 class="ttl" id="ttl">اكتب كود الخزنة</h1>
+    <p class="sub" id="sub">اختار عدد الأرقام وابدأ</p>
+
+    <div class="chips" id="chips" role="group" aria-label="عدد الأرقام">
+      <button type="button" data-n="4">٤ أرقام</button>
+      <button type="button" data-n="6" aria-pressed="true">٦ أرقام</button>
+      <button type="button" data-n="8">٨ أرقام</button>
+    </div>
+
+    <div class="scene dial-wrap">
+      <svg viewBox="0 0 640 660" role="img" aria-label="خزنة بقرص دوّار">
+        <defs>
+          <linearGradient id="gp" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ab98ff"/><stop offset=".42" stop-color="#7c5cf5"/><stop offset="1" stop-color="#6440e2"/>
+          </linearGradient>
+          <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#86dcaa"/><stop offset=".42" stop-color="#17a45f"/><stop offset="1" stop-color="#02894c"/>
+          </linearGradient>
+          <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ec949a"/><stop offset=".42" stop-color="#c63a4b"/><stop offset="1" stop-color="#9e2230"/>
+          </linearGradient>
+          <linearGradient id="gk" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ffe9a6"/><stop offset=".45" stop-color="#f5c04a"/><stop offset="1" stop-color="#d99a1f"/>
+          </linearGradient>
+          <linearGradient id="gdisc" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f2f0fa"/>
+          </linearGradient>
+          <radialGradient id="haloP"><stop offset="0" stop-color="#7c5cf5" stop-opacity=".5"/><stop offset="1" stop-color="#7c5cf5" stop-opacity="0"/></radialGradient>
+          <radialGradient id="haloG"><stop offset="0" stop-color="#17a45f" stop-opacity=".55"/><stop offset="1" stop-color="#17a45f" stop-opacity="0"/></radialGradient>
+          <radialGradient id="haloR"><stop offset="0" stop-color="#c63a4b" stop-opacity=".55"/><stop offset="1" stop-color="#c63a4b" stop-opacity="0"/></radialGradient>
+        </defs>
+
+        <ellipse class="halo" cx="320" cy="250" rx="235" ry="235" fill="url(#haloP)" opacity="0"/>
+
+        <!-- حلقة الخزنة -->
+        <circle class="ring" cx="320" cy="250" r="170" fill="url(#gp)"/>
+        <circle cx="320" cy="250" r="170" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="4"/>
+        <circle cx="320" cy="250" r="144" fill="url(#gdisc)"/>
+
+        <!-- القرص الدوّار بالأرقام -->
+        <g id="dialG" transform="rotate(0 320 250)">
+          <g id="digitsRing"></g>
+        </g>
+
+        <!-- المؤشر فوق -->
+        <path d="M320,62 l14,22 h-28 z" fill="#3a2fa3"/>
+
+        <!-- القلب -->
+        <circle id="core" cx="320" cy="250" r="86" fill="url(#gp)"/><circle cx="320" cy="250" r="86" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="3"/>
+        <circle cx="320" cy="250" r="74" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="3"/>
+        <g id="keyhole" fill="#fbfbfe">
+          <circle cx="320" cy="230" r="19"/>
+          <path d="M310,239 h20 l7,50 h-34 z"/>
+        </g>
+        <path id="tick" d="M300,250 l13,14 24,-28" fill="none" stroke="#ffffff" stroke-width="12"
+              stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+
+        <!-- الشريط المطاطي -->
+        <g class="band">
+          <path d="M76,530 L313,566" fill="none" stroke="#7869f3" stroke-width="11" stroke-linecap="round"/>
+          <path d="M550,530 L313,566" fill="none" stroke="#7869f3" stroke-width="11" stroke-linecap="round"/>
+          <rect x="271" y="553" width="84" height="26" rx="13" fill="#3a2fa3"/>
+          <circle cx="60" cy="530" r="17" fill="#fff" stroke="#4b3fd0" stroke-width="7"/>
+          <circle cx="566" cy="530" r="17" fill="#fff" stroke="#4b3fd0" stroke-width="7"/>
+        </g>
+      </svg>
+    </div>
+
+    <button class="pill" id="pill" tabindex="-1">✓ اتفتحت</button>
+
+    <div class="boxes" id="boxes"></div>
+
+    <p class="foot"><span>اكتب الكود أو الصقه</span><i class="dot"></i><span>فاضل <b id="tries">3</b> محاولات</span></p>
+
+    <input class="hidden-input" id="typein" inputmode="numeric" autocomplete="one-time-code" maxlength="8" aria-label="كود الخزنة">
+  </div>
+</div>
+
+<script>
+(function(){
+  var CODES = { '4':'1234', '6':'482916', '8':'48291634' };
+  var n = 6, CODE = CODES[n];
+  var card = document.getElementById('card');
+  var wrap = document.getElementById('wrap');
+  var ttl = document.getElementById('ttl');
+  var sub = document.getElementById('sub');
+  var boxesEl = document.getElementById('boxes');
+  var input = document.getElementById('typein');
+  var ring = document.querySelector('.ring');
+  var core = document.getElementById('core');
+  var keyhole = document.getElementById('keyhole');
+  var tick = document.getElementById('tick');
+  var halo = document.querySelector('.halo');
+  var dialG = document.getElementById('dialG');
+  var ringEl = document.getElementById('digitsRing');
+  var chips = document.getElementById('chips');
+  var triesEl = document.getElementById('tries');
+
+  var value = '', tries = 3, locked = false, angle = 0, targetAngle = 0, vel = 0, raf = 0, last = 0;
+
+  /* أرقام القرص */
+  (function(){
+    var ns = 'http://www.w3.org/2000/svg';
+    for (var i=0;i<10;i++){
+      var a = (i/10)*Math.PI*2 - Math.PI/2;
+      var x = 320 + Math.cos(a)*122, y = 250 + Math.sin(a)*122;
+      var t = document.createElementNS(ns,'text');
+      t.setAttribute('x', x.toFixed(1)); t.setAttribute('y', (y+8).toFixed(1));
+      t.setAttribute('text-anchor','middle');
+      t.setAttribute('font-family','Cairo, sans-serif');
+      t.setAttribute('font-size','26'); t.setAttribute('font-weight','700');
+      t.setAttribute('fill','#5b5b68');
+      t.textContent = String(i);
+      ringEl.appendChild(t);
+    }
+  })();
+
+  function boxes(k){ boxesEl.innerHTML=''; boxesEl.classList.toggle('n8', k>=8); for (var i=0;i<k;i++) boxesEl.appendChild(document.createElement('span')); }
+  function render(){
+    var sp = boxesEl.children;
+    for (var i=0;i<sp.length;i++){
+      sp[i].textContent = value[i] || '';
+      sp[i].className = value[i] ? 'filled' : (i === value.length && !locked && document.activeElement === input ? 'caret' : '');
+    }
+  }
+
+  /* ---------- دوران القرص بسبرينج ---------- */
+  function frame(){
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (!last) last = now;
+    var dt = Math.max(1/60, Math.min(0.048, (now-last)/1000)); last = now;
+    var a = (targetAngle - angle) * 190 - vel * 15;
+    vel += a*dt; angle += vel*dt;
+    if (Math.abs(vel) < .6 && Math.abs(targetAngle-angle) < .6){ angle = targetAngle; vel = 0; }
+    dialG.setAttribute('transform','rotate(' + angle.toFixed(2) + ' 320 250)');
+    if (angle !== targetAngle || Math.abs(vel) > .6) raf = setTimeout(frame,16);
+    else { raf = 0; last = 0; }
+  }
+  function run(){ if (!raf){ last = 0; raf = setTimeout(frame,16); } }
+
+  /* ---------- الحالات ---------- */
+  function paint(kind){
+    ring.setAttribute('fill','url(#'+kind+')');
+    core.setAttribute('fill','url(#'+kind+')');
+  }
+  function toIdle(){
+    locked = false; card.classList.remove('is-ok','is-bad');
+    halo.setAttribute('opacity','0'); tick.setAttribute('opacity','0');
+    keyhole.setAttribute('opacity','1');
+    paint('gp');
+    ttl.textContent = 'اكتب كود الخزنة';
+    sub.textContent = 'اختار عدد الأرقام وابدأ';
+    value = ''; render();
+  }
+  function toOk(){
+    locked = true; card.classList.add('is-ok'); card.classList.remove('is-bad');
+    halo.setAttribute('fill','url(#haloG)'); halo.setAttribute('opacity','1');
+    paint('gg');
+    keyhole.setAttribute('opacity','0'); tick.setAttribute('opacity','1');
+    ttl.textContent = 'اتفَتحت';
+    sub.textContent = 'الكود صح · الباب اتفتح';
+    targetAngle = angle + 360; vel = 90; run();
+    render();
+  }
+  function toBad(){
+    card.classList.add('is-bad');
+    halo.setAttribute('fill','url(#haloR)'); halo.setAttribute('opacity','1');
+    paint('gr');
+    ttl.textContent = 'كود غلط';
+    sub.textContent = 'القرص مردّش · فاضل ' + tries + (tries===1?' محاولة':' محاولات');
+    boxesEl.classList.remove('shake'); void boxesEl.offsetWidth; boxesEl.classList.add('shake');
+    targetAngle = angle - 26; vel = -220; run();
+    setTimeout(function(){ if (!locked) toIdle(); }, 1600);
+  }
+  function check(){
+    if (locked || value.length < n) return;
+    if (value === CODE) toOk(); else { tries--; if (tries<0) tries=0; triesEl.textContent = tries; toBad(); }
+  }
+  function push(d){
+    if (locked) return;
+    if (d === 'del'){ value = value.slice(0,-1); render(); return; }
+    if (value.length >= n) return;
+    value += d;
+    targetAngle = angle - (parseInt(d,10) * 36); vel = 0; run();
+    render();
+    if (value.length === n) setTimeout(check, 320);
+  }
+
+  document.addEventListener('keydown', function(e){
+    if (e.key >= '0' && e.key <= '9'){ push(e.key); e.preventDefault(); }
+    else if (e.key === 'Backspace'){ push('del'); e.preventDefault(); }
+  });
+  document.addEventListener('paste', function(e){
+    var t = ((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\D/g,'').slice(0,n);
+    if (t){ value = t; render(); if (t.length===n) setTimeout(check,320); }
+  });
+  input.addEventListener('input', function(){ input.value=''; });
+  card.addEventListener('click', function(){ if (!locked) input.focus(); });
+
+  chips.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    n = parseInt(b.getAttribute('data-n'),10); CODE = CODES[n];
+    Array.prototype.forEach.call(chips.children, function(c){ c.setAttribute('aria-pressed', c===b ? 'true':'false'); });
+    boxes(n); toIdle(); render();
+  });
+
+  function fit(){
+    var embed = document.body.classList.contains('embed');
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    var avail = embed ? vw : Math.min(vw - 32, 640);
+    var s = avail/640;
+    card.style.transform = 'scale('+s+')';
+    wrap.style.height = (card.offsetHeight*s)+'px';
+  }
+
+  boxes(n); render(); fit();
+  window.addEventListener('resize', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  if (/embed/.test(location.search)){ document.body.classList.add('embed'); fit(); }
+  if (/snap/.test(location.search)) document.body.classList.add('no-anim');
+  var auto = (location.search.match(/auto=(\w+)/)||[])[1];
+  var nn = (location.search.match(/n=(\d)/)||[])[1];
+  if (nn && CODES[nn]){
+    n = parseInt(nn,10); CODE = CODES[n]; boxes(n); render();
+    Array.prototype.forEach.call(chips.children, function(c){ c.setAttribute('aria-pressed', c.getAttribute('data-n')===nn ? 'true':'false'); });
+  }
+  if (auto){
+    var seq = auto === 'right' ? CODE : (n===4?'4821':'482913');
+    var i = 0;
+    var t = setInterval(function(){ if (i>=seq.length){ clearInterval(t); return; } push(seq[i++]); }, 180);
+  }
+})();
+</script>
+</body>
+</html>

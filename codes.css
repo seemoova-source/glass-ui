@@ -1,0 +1,128 @@
+/* ============================================================
+   شاشات الكود — ثيم مشترك مبني على ريل المرجع DhR5VlCRg0o
+   خلفية فاتحة، كارت أبيض، قفل بنفسجي، مفتاح دهبي، شريط بنفسجي
+   ============================================================ */
+:root{
+  --bg-a:#dcd4fa; --bg-b:#e9e4fd; --bg-c:#d5e4fb;
+  --card:#fbfbfe;
+  --ink:#1b1b24; --sub:#7c7c88; --foot:#71717c; --hair:#e8e6f2;
+  --violet:#7869f3; --violet-d:#3a2fa3; --violet-ring:#4b3fd0;
+  --gold-a:#ffe08a; --gold-b:#f2b940; --gold-c:#d99a1f;
+  --green-a:#7fd5a2; --green-b:#17a45f; --green-c:#029252;
+  --red-a:#e6888e; --red-b:#c63a4b; --red-c:#a92836;
+  --box-empty:#f1f0f7; --box-line:#e6e4f0;
+  --ok-bg:#ebfef5; --ok-line:#7ed4a6; --ok-ink:#12874a;
+  --bad-bg:#feeef0; --bad-line:#f0a9ae; --bad-ink:#b02030;
+  --font:"Cairo","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:var(--font);
+  background:
+    radial-gradient(900px 700px at 12% 4%, #ffffff 0%, rgba(255,255,255,0) 55%),
+    radial-gradient(900px 800px at 88% 96%, #cfe1fb 0%, rgba(207,225,251,0) 60%),
+    linear-gradient(160deg,var(--bg-a) 0%,var(--bg-b) 52%,var(--bg-c) 100%);
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:28px 16px; -webkit-font-smoothing:antialiased;
+}
+body.embed{padding:0; align-items:flex-start; background:#f2effe; overflow:hidden}
+body.embed .back{display:none}
+
+.back{
+  position:fixed; top:18px; inset-inline-start:18px; z-index:5;
+  font:600 13px/1 var(--font); color:#4b3fd0; text-decoration:none;
+  background:rgba(255,255,255,.82); border:1px solid rgba(120,105,243,.28);
+  padding:10px 15px; border-radius:999px; backdrop-filter:blur(8px);
+}
+.back:hover{background:#fff}
+
+.wrap{width:100%; display:flex; justify-content:center}
+
+/* ---------- الكارت ---------- */
+.card{
+  width:640px; min-height:1105px; transform-origin:top center;
+  background:var(--card); border-radius:40px;
+  padding:36px 40px 34px;
+  box-shadow:0 34px 70px -28px rgba(64,44,140,.35), 0 2px 0 rgba(255,255,255,.9) inset;
+  position:relative; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center;
+  transition:box-shadow .45s ease;
+}
+.card.is-ok{box-shadow:0 34px 70px -26px rgba(2,146,82,.35), 0 2px 0 rgba(255,255,255,.9) inset}
+.card.is-bad{box-shadow:0 34px 70px -26px rgba(169,40,54,.32), 0 2px 0 rgba(255,255,255,.9) inset}
+
+.ttl{
+  margin:0; font-size:37px; line-height:1.25; font-weight:800; letter-spacing:-.2px;
+  color:var(--ink); text-align:center; transition:color .3s ease;
+}
+.card.is-ok .ttl{color:#0f8b4c}
+.card.is-bad .ttl{color:#c4243a}
+.sub{
+  margin:8px 0 0; font-size:21px; font-weight:600; color:var(--sub); text-align:center;
+  transition:color .3s ease;
+}
+.card.is-bad .sub{color:#c8566a}
+.scene{width:100%; margin-top:6px}
+.scene svg{width:100%; height:auto; display:block; overflow:visible}
+
+/* ---------- زرار الحالة ---------- */
+.pill{
+  margin:46px 0 0; height:58px; padding:0 30px; border:0; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  font:800 21px/1 var(--font); color:#fff; cursor:default;
+  background:linear-gradient(180deg,#2ec27a,#0b9a55);
+  box-shadow:0 10px 22px -8px rgba(11,154,85,.75), inset 0 1px 0 rgba(255,255,255,.35);
+  opacity:0; transform:translateY(6px) scale(.96); transition:opacity .35s ease, transform .45s cubic-bezier(.2,1.5,.4,1);
+  pointer-events:none;
+}
+.card.is-ok .pill{opacity:1; transform:none}
+
+/* ---------- خانات الكود ---------- */
+.boxes{display:flex; gap:8px; justify-content:center; direction:ltr; margin-top:auto; padding-top:96px}
+.boxes span{
+  width:86px; height:86px; border-radius:18px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:36px; font-weight:800; color:var(--ink);
+  background:var(--box-empty); border:3px solid transparent;
+  transition:background .28s ease, border-color .28s ease, color .28s ease, transform .3s cubic-bezier(.2,1.6,.4,1);
+}
+.boxes span.filled{background:#fff; border-color:var(--box-line)}
+.boxes span.caret{border-color:var(--violet); background:#fff}
+.card.is-ok .boxes span{background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok-ink)}
+.card.is-bad .boxes span{background:var(--bad-bg); border-color:var(--bad-line); color:var(--bad-ink)}
+.boxes.n8 span{width:60px;height:74px;font-size:30px;border-radius:15px}
+.boxes.n8{gap:6px}
+.boxes.shake{animation:cshake .52s cubic-bezier(.36,.07,.19,.97)}
+@keyframes cshake{
+  10%,90%{transform:translateX(-3px)}
+  20%,80%{transform:translateX(5px)}
+  30%,50%,70%{transform:translateX(-8px)}
+  40%,60%{transform:translateX(8px)}
+}
+
+/* ---------- شريط سفلي ---------- */
+.foot{
+  margin:36px 0 0; font-size:19px; font-weight:600; color:var(--foot); text-align:center;
+  display:flex; align-items:center; gap:8px; justify-content:center;
+}
+.foot b{font-weight:800; color:#5b5b68; font-variant-numeric:tabular-nums}
+.foot .dot{width:5px; height:5px; border-radius:50%; background:#c3c1cf}
+
+/* ---------- شيبس عدد الأرقام (للخزنة) ---------- */
+.chips{display:flex; gap:8px; justify-content:center; margin-top:14px; direction:rtl}
+.chips button{
+  font:700 15px/1 var(--font); color:#5b5b68; background:#f2f0fa; border:2px solid transparent;
+  padding:9px 16px; border-radius:999px; cursor:pointer; transition:.2s ease;
+}
+.chips button:hover{background:#e9e5fb}
+.chips button[aria-pressed="true"]{background:#fff; border-color:var(--violet); color:#4b3fd0}
+
+/* ---------- حقول مخفية للكتابة ---------- */
+.hidden-input{
+  position:absolute; opacity:0; pointer-events:none; width:1px; height:1px;
+  border:0; padding:0; inset-inline-start:-9999px;
+}
+
+/* وضع اللقطات: من غير أنيميشن ولا ترانزيشن */
+body.no-anim *, body.no-anim *::before, body.no-anim *::after{transition:none !important; animation:none !important}
