@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دائرة اليد — جزيئات بتتحرك بإيدك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#eef3ea; --dim:#8f9b8c; --gold:#d8b25c; --line:rgba(216,178,92,.28);
+    --green:#7cf03c; --green2:#c8ff8a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#04060a;overflow:hidden}
+  body{font-family:Cairo,system-ui,sans-serif;color:var(--ink)}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  video{position:fixed;inset:auto auto 12px 12px;width:120px;height:auto;border-radius:10px;
+        opacity:0;pointer-events:none;transform:scaleX(-1);border:1px solid rgba(255,255,255,.08)}
+  .vignette{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 40%, rgba(0,0,0,.65) 100%)}
+  .bar{position:fixed;inset-inline:0;top:0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;
+       padding:14px 12px;z-index:5;background:linear-gradient(180deg,rgba(4,6,10,.9),rgba(4,6,10,0))}
+  .bar button{font:700 13px/1 Cairo,sans-serif;color:#e8e2d0;background:rgba(20,24,20,.75);
+    border:1px solid rgba(216,178,92,.3);padding:10px 14px;border-radius:999px;cursor:pointer;
+    backdrop-filter:blur(8px)}
+  .bar button[aria-pressed="true"]{border-color:var(--gold);color:#fff3cf;background:rgba(216,178,92,.18)}
+  .bar button:hover{border-color:rgba(216,178,92,.7)}
+  .foot{position:fixed;inset-inline:0;bottom:18px;text-align:center;font-size:13.5px;color:#b9c3b4;
+    z-index:5;pointer-events:none;text-shadow:0 2px 10px #000}
+  .foot b{color:var(--gold)}
+  .state{position:fixed;inset-inline-start:14px;top:64px;font-size:12px;color:#9aa598;z-index:5}
+  .note{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:rgba(4,6,10,.86);
+    text-align:center;padding:24px}
+  .note div{max-width:460px}
+  .note h1{font-size:20px;margin:0 0 10px;color:#f5e3b4}
+  .note p{font-size:14px;color:#b9c3b4;line-height:1.9;margin:0 0 16px}
+  .note button{font:800 15px/1 Cairo,sans-serif;color:#14100a;background:linear-gradient(180deg,#f2dba2,#c99b3f);
+    border:0;padding:14px 22px;border-radius:999px;cursor:pointer}
+  .note.hide{display:none}
+  body.embed .bar,body.embed .foot,body.embed .state{display:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vignette"></div>
+<video id="cam" playsinline muted></video>
+
+<div class="bar">
+  <button id="btnCam" aria-pressed="false">شغّل الكاميرا</button>
+  <button id="btnGreen" aria-pressed="true">أخضر المرجع</button>
+  <button id="btnGold" aria-pressed="false">ذهبي</button>
+  <button id="btnDemo" aria-pressed="false">وضع تجريبي</button>
+</div>
+<div class="state" id="state"></div>
+<div class="foot">حرّك إيدك قدام الكاميرا · <b>افتح كفك</b> = دايرة · <b>لمّة صوابعك</b> = دوّامة · <b>اقبض</b> = كورة · <b>أشّر</b> = شرارة لفوق</div>
+
+<div class="note" id="note">
+  <div>
+    <h1>دائرة اليد</h1>
+    <p>جزيئات بتتكوّل حوالين إيدك على الشاشة. محتاج إذن الكاميرا بس، والكاميرا بتتشغل على جهازك ومش بتتبعت لحاجة.</p>
+    <button id="go">شغّل الكاميرا</button>
+  </div>
+</div>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const cvs = document.getElementById('c');
+const ctx = cvs.getContext('2d');
+const video = document.getElementById('cam');
+const noteEl = document.getElementById('note');
+const stateEl = document.getElementById('state');
+const btnCam = document.getElementById('btnCam');
+const btnGreen = document.getElementById('btnGreen');
+const btnGold = document.getElementById('btnGold');
+const btnDemo = document.getElementById('btnDemo');
+
+let W = 0, H = 0, DPR = 1;
+function resize(){
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = cvs.width = Math.floor(innerWidth * DPR);
+  H = cvs.height = Math.floor(innerHeight * DPR);
+  ctx.fillStyle = '#04060a'; ctx.fillRect(0,0,W,H);
+  if (typeof buildBg === 'function') buildBg();
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- الجزيئات ---------- */
+var bgCv = document.createElement('canvas');
+function buildBg(){
+  if (!bgCv) return;
+  bgCv.width = W; bgCv.height = H;
+  const g = bgCv.getContext('2d');
+  const rg = g.createRadialGradient(W*0.5, H*0.40, 0, W*0.5, H*0.40, Math.max(W,H)*0.85);
+  rg.addColorStop(0, '#16203c');
+  rg.addColorStop(0.45, '#0b1126');
+  rg.addColorStop(1, '#04060e');
+  g.fillStyle = rg; g.fillRect(0,0,W,H);
+}
+buildBg();
+
+const N = 4200;
+const P = new Float32Array(N*2), V = new Float32Array(N*2), T = new Float32Array(N*2), S = new Float32Array(N);
+for (let i=0;i<N;i++){ P[i*2]=Math.random()*W; P[i*2+1]=Math.random()*H; S[i]=Math.random(); }
+
+let pal = 'green';
+const PALETTES = {
+  green: { core:'#eaffc0', mid:'#8dfa4a', spark:'#ffffff', dim:'#3f9a24' },
+  gold:  { core:'#fff6d6', mid:'#f0c65e', spark:'#ffffff', dim:'#8a6618' }
+};
+
+const hand = { seen:false, x:0, y:0, scale:0.2, vx:0, vy:0, gesture:'idle' };
+const trail = [];
+function pushTrail(x,y){
+  const now = performance.now();
+  trail.push({x,y,t:now});
+  const cut = now - 1500;
+  while (trail.length && trail[0].t < cut) trail.shift();
+}
+
+const GOLD = 2.399963;
+const RING = new Uint8Array(N), ANG = new Float32Array(N), RAD = new Float32Array(N), ARM = new Uint8Array(N);
+const DEPTH = new Float32Array(N), RJ = new Float32Array(N), AJ = new Float32Array(N);
+for (let i=0;i<N;i++){ RJ[i]=Math.random()-0.5; AJ[i]=Math.random()-0.5; }
+for (let i=0;i<N;i++){
+  const m = i % 10;
+  if (m < 6){ RING[i]=1; ANG[i]=S[i]*Math.PI*2; RAD[i]=0.62 + ((i%11)/11)*0.40; }
+  else if (m < 9){ RING[i]=2; ANG[i]=Math.floor(i/10)*(Math.PI*2/26); RAD[i]=0.16 + ((i%9)/9)*0.86; }
+  else { RING[i]=3; ANG[i]=S[i]*Math.PI*2; RAD[i]=0.93 + (i%3)*0.035; }
+  ARM[i] = i % 5;
+}
+
+function shapeTargets(t){
+  const cx = hand.x, cy = hand.y;
+  const R = Math.max(80*DPR, hand.scale * Math.min(W,H));
+  const g = hand.gesture;
+  const TILT = 0.46;
+  for (let i=0;i<N;i++){
+    let x, y;
+    if (!hand.seen){
+      const a = S[i]*Math.PI*2 + t*0.10;
+      const r = (0.12 + 0.30*((i%97)/97)) * Math.min(W,H);
+      x = W/2 + Math.cos(a)*r*1.35; y = H*0.46 + Math.sin(a)*r*0.55;
+    } else if (g === 'open' || g === 'idle'){
+      const kind = RING[i];
+      if (kind === 2){
+        const a = ANG[i] + t*0.30;
+        const rr = R * RAD[i] * (0.72 + 0.28*Math.sin(t*2.2 + ANG[i]*3));
+        x = cx + Math.cos(a)*rr; y = cy + Math.sin(a)*rr*TILT;
+      } else {
+        const a = ANG[i] + t*(kind === 3 ? 1.5 : 0.55) + RAD[i]*2.2;
+        const rr = R * RAD[i] * (1 + 0.02*Math.sin(i*2.3 + t*2.4));
+        x = cx + Math.cos(a)*rr; y = cy + Math.sin(a)*rr*TILT;
+      }
+    } else if (g === 'pinch'){
+      const arm = ARM[i];
+      const u = (i % (N/5)) / (N/5);
+      const rr = R * (0.10 + 0.90*u) + RJ[i]*R*0.085;
+      const a = arm*(Math.PI*2/5) + (rr/R)*4.4 + t*1.25 + AJ[i]*0.42;
+      x = cx + Math.cos(a)*rr; y = cy + Math.sin(a)*rr*0.60;
+      DEPTH[i] = 0;
+    } else if (g === 'fist'){
+      const k = i + 0.5;
+      const phi = Math.acos(1 - 2*k/N), th = GOLD*k + t*2.3, rr = R*0.72;
+      const sx = Math.cos(th)*Math.sin(phi), sy = Math.cos(phi), sz = Math.sin(th)*Math.sin(phi);
+      x = cx + sx*rr; y = cy + sy*rr*0.86;
+      DEPTH[i] = (sz + 1) * 0.5;
+    } else if (g === 'point'){
+      x = cx + (S[i]-0.5)*R*0.35; y = cy;
+    } else {
+      if (trail.length > 2){
+        const seg = Math.floor((i/N)*(trail.length-1));
+        const a2 = trail[seg], b2 = trail[Math.min(seg+1, trail.length-1)];
+        const f = ((i%7)/7);
+        const sp = R*(0.10 + 0.55*S[i]);
+        x = a2.x + (b2.x-a2.x)*f + (S[i]-0.5)*sp;
+        y = a2.y + (b2.y-a2.y)*f + ((i%13)/13-0.5)*sp*0.8;
+      } else { x = cx; y = cy; }
+    }
+    T[i*2]=x; T[i*2+1]=y;
+  }
+}
+
+let prevGesture = 'idle';
+function burst(){
+  for (let i=0;i<N;i++){
+    const a = Math.random()*Math.PI*2, sp = (0.6 + Math.random()*3.0)*DPR;
+    V[i*2]   = Math.cos(a)*sp*0.55;
+    V[i*2+1] = -(3.2 + Math.random()*10.0)*DPR;
+    P[i*2]   = hand.x + (Math.random()-0.5)*20*DPR;
+    P[i*2+1] = hand.y + (Math.random()-0.5)*12*DPR;
+  }
+}
+
+function step(dt, t){
+  if (hand.gesture !== prevGesture){
+    if (hand.gesture === 'point' && hand.seen) burst();
+    prevGesture = hand.gesture;
+  }
+  shapeTargets(t);
+  const sparkMode = hand.gesture === 'point' && hand.seen;
+  const k = hand.seen ? (sparkMode ? 0 : 0.115) : 0.02;
+  const damp = sparkMode ? 0.995 : 0.886;
+  for (let i=0;i<N;i++){
+    const ix=i*2, iy=ix+1;
+    if (k > 0){
+      V[ix] = (V[ix] + (T[ix]-P[ix]) * k) * damp;
+      V[iy] = (V[iy] + (T[iy]-P[iy]) * k) * damp;
+    } else {
+      V[ix] = V[ix]*0.996 + (S[i]-0.5)*0.16*DPR*dt;
+      V[iy] = V[iy]*0.996 + 0.30*DPR*dt;
+      if (P[iy] > hand.y + hand.scale*Math.min(W,H)*1.35){
+        P[ix] = hand.x + (Math.random()-0.5)*26*DPR;
+        P[iy] = hand.y + (Math.random()-0.5)*10*DPR;
+        V[ix] = (Math.random()-0.5)*3.4*DPR;
+        V[iy] = -(4.0 + Math.random()*9.0)*DPR;
+      }
+    }
+    P[ix] += V[ix]*dt; P[iy] += V[iy]*dt;
+  }
+}
+
+function draw(){
+  const pal2 = PALETTES[pal];
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 0.115;
+  ctx.drawImage(bgCv, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  const vmax = 16*DPR;
+  for (let i=0;i<N;i++){
+    const ix=i*2, iy=ix+1;
+    const x=P[ix], y=P[iy], vx=V[ix], vy=V[iy];
+    const hot = (i % 41 === 0);
+    const fast = Math.min(1, (Math.abs(vx)+Math.abs(vy)) / 5);
+    const d = DEPTH[i];
+    ctx.strokeStyle = hot ? pal2.core : (i % 7 === 0 ? pal2.spark : pal2.mid);
+    ctx.globalAlpha = hot ? 0.95 : (0.24 + 0.46*fast) * (d > 0 ? 0.12 + 1.15*d : 1);
+    ctx.lineWidth = (hot ? 2.4 : 1.15 + 1.0*fast) * DPR * (d > 0 ? 0.75 + 0.5*d : 1);
+    let sx = vx*1.9, sy = vy*1.9;
+    const sl = Math.hypot(sx,sy);
+    if (sl > vmax){ sx *= vmax/sl; sy *= vmax/sl; }
+    ctx.beginPath(); ctx.moveTo(x - sx, y - sy); ctx.lineTo(x, y); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- التتبع ---------- */
+let landmarker = null, camOn = false, demoOn = false, demoStart = performance.now();
+
+async function initTracker(){
+  const fileset = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  landmarker = await HandLandmarker.createFromOptions(fileset, {
+    baseOptions: {
+      modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+      delegate: "GPU"
+    },
+    runningMode: "VIDEO", numHands: 1
+  });
+}
+
+async function startCam(){
+  noteEl.classList.add('hide');
+  if (!landmarker) await initTracker();
+  const stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user', width:640, height:480 }, audio:false });
+  video.srcObject = stream; await video.play();
+  camOn = true; btnCam.setAttribute('aria-pressed','true'); btnCam.textContent = 'الكاميرا شغالة';
+  trackLoop();
+}
+
+function fingersUp(lm){
+  const up = [ Math.hypot(lm[4].x-lm[3].x, lm[4].y-lm[3].y) > 0.055 ];
+  for (const [tip,pip] of [[8,6],[12,10],[16,14],[20,18]]) up.push(lm[tip].y < lm[pip].y - 0.012);
+  return up;
+}
+
+function readHand(lm){
+  const ids=[0,5,9,13,17];
+  let x=0,y=0; for (const id of ids){ x+=lm[id].x; y+=lm[id].y; }
+  x/=ids.length; y/=ids.length;
+  const nx=(1-x)*W, ny=y*H;
+  const d=Math.hypot(lm[0].x-lm[9].x, lm[0].y-lm[9].y);
+  const px=hand.x, py=hand.y;
+  hand.x=nx; hand.y=ny; hand.vx=nx-px; hand.vy=ny-py;
+  hand.scale=Math.max(0.08, Math.min(0.5, d*2.2));
+  hand.seen=true; pushTrail(nx,ny);
+  const up=fingersUp(lm), count=up.filter(Boolean).length;
+  const pinch=Math.hypot(lm[4].x-lm[8].x, lm[4].y-lm[8].y) < 0.06;
+  const speed=Math.hypot(hand.vx,hand.vy);
+  let g;
+  if (pinch) g='pinch';
+  else if (count === 0) g='fist';
+  else if (count === 1 && up[1]) g='point';
+  else g = speed > 14 ? 'stream' : 'open';
+  hand.gesture=g;
+  stateEl.textContent = 'الحالة: ' + ({open:'دايرة', stream:'شريط', pinch:'دوّامة', fist:'كورة', point:'شرارة', idle:'ساكن'})[g];
+}
+
+let lastVideoTime = -1;
+function trackLoop(){
+  if (!camOn) return;
+  if (video.readyState >= 2 && video.currentTime !== lastVideoTime){
+    lastVideoTime = video.currentTime;
+    const res = landmarker.detectForVideo(video, performance.now());
+    if (res && res.landmarks && res.landmarks.length) readHand(res.landmarks[0]);
+    else { hand.seen=false; hand.gesture='idle'; stateEl.textContent='الحالة: مفيش إيد'; }
+  }
+  requestAnimationFrame(trackLoop);
+}
+
+/* ---------- الوضع التجريبي ---------- */
+function demoHand(T1){
+  const cx=W*0.5, cy=H*0.46, R=Math.min(W,H)*0.24;
+  let x=cx, y=cy, g='open';
+  if (T1 < 3){ x = cx + Math.sin(T1*1.7)*R*0.35; y = cy; g='open'; }
+  else if (T1 < 6){ x = cx - R*1.15 + ((T1-3)/3)*R*2.3; y = cy + Math.sin((T1-3)*3.2)*R*0.16; g='stream'; }
+  else if (T1 < 9){ x=cx; y=cy; g='fist'; }
+  else if (T1 < 12){ x=cx; y=cy; g='pinch'; }
+  else if (T1 < 14){ x=cx; y=cy+R*0.15; g='point'; }
+  else { x=cx; y=cy; g='open'; }
+  const px=hand.x, py=hand.y;
+  hand.x=x; hand.y=y; hand.vx=x-px; hand.vy=y-py;
+  hand.scale=0.26; hand.seen=true; hand.gesture=g;
+  pushTrail(x,y);
+  stateEl.textContent='الحالة (تجريبي): ' + ({open:'دايرة', stream:'شريط', pinch:'دوّامة', fist:'كورة', point:'شرارة'})[g];
+}
+
+/* ---------- الحلقة ---------- */
+let frozen = false;
+function frame(){
+  const t = performance.now()/1000;
+  if (!frozen){
+    if (demoOn) demoHand(((t - demoStart/1000) + 16) % 16);
+    step(1, t);
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- الأزرار ---------- */
+document.getElementById('go').addEventListener('click', () => startCam().catch(err => {
+  noteEl.classList.remove('hide');
+  noteEl.querySelector('p').textContent = 'مش قادر أفتح الكاميرا: ' + (err && err.message ? err.message : err) + '. جرّب «وضع تجريبي» من الزرار اللي فوق.';
+}));
+btnCam.addEventListener('click', () => { if (!camOn) startCam().catch(()=>{}); });
+btnGreen.addEventListener('click', () => { pal='green'; btnGreen.setAttribute('aria-pressed','true'); btnGold.setAttribute('aria-pressed','false'); });
+btnGold.addEventListener('click', () => { pal='gold'; btnGold.setAttribute('aria-pressed','true'); btnGreen.setAttribute('aria-pressed','false'); });
+btnDemo.addEventListener('click', () => {
+  demoOn = !demoOn; demoStart = performance.now();
+  btnDemo.setAttribute('aria-pressed', demoOn ? 'true':'false');
+  noteEl.classList.add('hide');
+});
+
+/* ---------- تشغيل ---------- */
+const qs = new URLSearchParams(location.search);
+if (qs.has('gold')){ pal='gold'; btnGold.setAttribute('aria-pressed','true'); btnGreen.setAttribute('aria-pressed','false'); }
+if (qs.has('embed')){ document.body.classList.add('embed'); }
+if (qs.has('demo')){ demoOn = true; btnDemo.setAttribute('aria-pressed','true'); noteEl.classList.add('hide'); }
+
+// لقطة على لحظة محددة: ?seek=8  (تدفع المحاكاة ٨ ثواني قبل أول رسم)
+if (qs.has('seek')){
+  demoOn = true; noteEl.classList.add('hide');
+  const secs = parseFloat(qs.get('seek')) || 0;
+  const start = performance.now()/1000;
+  for (let s=0; s<secs*60; s++){
+    demoHand(((s/60) + 16) % 16);
+    step(1, start + s/60);
+  }
+  frozen = true;
+  requestAnimationFrame(frame);
+} else {
+  requestAnimationFrame(frame);
+}
+if (qs.has('auto')) startCam().catch(()=>{ demoOn = true; demoStart = performance.now(); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
